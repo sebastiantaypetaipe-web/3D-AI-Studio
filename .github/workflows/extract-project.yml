@@ -1,0 +1,43 @@
+name: Extract 3D AI Studio Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          ZIP="3D_AI_Studio_Local_Android_v0.4.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "ERROR: ZIP file not found"
+            exit 1
+          fi
+
+          mkdir -p .extract_tmp
+          unzip -oq "$ZIP" -d .extract_tmp
+          cp -a .extract_tmp/. .
+          rm -rf .extract_tmp
+          rm -f "$ZIP"
+
+      - name: Save extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to save"
+          else
+            git commit -m "Extract 3D AI Studio v0.4 project"
+            git push
+          fi
